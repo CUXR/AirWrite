@@ -1,5 +1,7 @@
 # Recording Session Log
 
+For H, I and rest trials on the Mac, follow the [trial recorder instructions](../band/README.md).
+
 Log per session (see playbook §4):
 
 - Time:
