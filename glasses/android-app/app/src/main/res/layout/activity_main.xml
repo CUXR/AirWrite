@@ -2,35 +2,43 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="horizontal"
+    android:background="@android:color/black"
+    android:orientation="vertical"
     android:paddingHorizontal="@dimen/rayneo_safety_padding_horizontal"
     android:paddingVertical="@dimen/rayneo_safety_padding_vertical">
 
     <TextView
-        android:layout_width="0dp"
-        android:layout_height="100dp"
-        android:layout_weight="1"
-        android:background="@color/color_rayneo_theme_0"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
         android:gravity="center"
-        android:text="@string/hello"
-        android:textSize="35sp" />
+        android:text="@string/simulated"
+        android:textColor="@android:color/white"
+        android:textSize="24sp" />
 
     <TextView
-        android:layout_width="0dp"
-        android:layout_height="100dp"
-        android:layout_marginHorizontal="10dp"
+        android:id="@+id/transcript_text"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
         android:layout_weight="1"
-        android:background="@color/color_rayneo_theme_1"
+        android:autoSizeMaxTextSize="44sp"
+        android:autoSizeMinTextSize="28sp"
+        android:autoSizeStepGranularity="2sp"
+        android:autoSizeTextType="uniform"
+        android:breakStrategy="high_quality"
+        android:ellipsize="end"
+        android:fontFamily="sans-serif-medium"
         android:gravity="center"
-        android:text="@string/hello"
-        android:textSize="35sp" />
+        android:lineSpacingExtra="6dp"
+        android:text="@string/ready_to_write"
+        android:textColor="@android:color/white" />
 
     <TextView
-        android:layout_width="0dp"
-        android:layout_height="100dp"
-        android:layout_weight="1"
-        android:background="@color/color_rayneo_theme_2"
+        android:id="@+id/commit_status"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
         android:gravity="center"
-        android:text="@string/hello"
-        android:textSize="35sp" />
+        android:text="@string/committed"
+        android:textColor="@android:color/white"
+        android:textSize="24sp"
+        android:visibility="invisible" />
 </LinearLayout>
