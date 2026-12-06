@@ -2,31 +2,29 @@
 
 ## Set up the Mac
 
-For a fresh checkout of the issue #4 branch, run the following from your projects folder.
+For a fresh checkout of AirWrite, run the following from your projects folder.
 
 ```bash
-git clone --branch codex/issue-4-handwriting https://github.com/CUXR/AirWrite.git
+git clone https://github.com/CUXR/AirWrite.git
 ```
 
-Use a Bluetooth-enabled Mac with Python 3.11 and a Meta Neural Band. Wear it on the wrist used for calibration. From the folder containing AirWrite, install the capture tool alongside it once.
+Use a Bluetooth-enabled Mac with uv installed and a Meta Neural Band. [Install uv](https://docs.astral.sh/uv/getting-started/installation/) Wear it on the wrist used for calibration. From the folder containing AirWrite, clone the capture tool alongside it.
 
 ```bash
 git clone https://github.com/callbacked/neural-band-poc.git
 cd neural-band-poc
 git checkout a3d217b736181783e6eacff6a1bacb7004092158
-python3.11 -m venv .venv
-.venv/bin/python -m pip install -r requirements.txt
 cd ../AirWrite
 ```
 
 ## Find the band
 
-Run these commands from the AirWrite checkout using the probe's Python 3.11 environment. Stop any active dashboard recording so AirWrite can open the band connection. [macOS Neural Band probe](https://github.com/callbacked/neural-band-poc/tree/a3d217b736181783e6eacff6a1bacb7004092158)
+Run these commands from the AirWrite checkout. Stop any active dashboard recording so AirWrite can open the band connection. [macOS Neural Band probe](https://github.com/callbacked/neural-band-poc/tree/a3d217b736181783e6eacff6a1bacb7004092158)
 
 ```bash
 POC=../neural-band-poc  # Use an absolute path if the checkout is elsewhere.
 mkdir -p band/recordings
-"$POC/.venv/bin/python" "$POC/instrumentation/scan_band.py" --output band/recordings/scan.json
+uv run --python 3.11 --with-requirements "$POC/requirements.txt" "$POC/instrumentation/scan_band.py" --output band/recordings/scan.json
 cat band/recordings/scan.json
 ```
 
@@ -42,7 +40,7 @@ Set `SESSION` to the directory containing your local `manifest.json` and `sample
 
 ```bash
 SESSION=band/recordings/2026-12-06-handwriting-01
-"$POC/.venv/bin/python" -m decoder.live "$SESSION" --poc "$POC" --band "$BAND"
+uv run --python 3.11 --with-requirements "$POC/requirements.txt" -m decoder.live "$SESSION" --poc "$POC" --band "$BAND"
 ```
 
 Wait for **AirWrite is ready**. With your other hand, press Return to start, trace one H or I on the table in 0.5–1 second, then press Return to see the prediction. Repeat for another letter. Type `q` and press Return to finish. Each connection lasts up to five minutes.
@@ -52,7 +50,7 @@ Wait for **AirWrite is ready**. With your other hand, press Return to start, tra
 Choose a new session directory for each run.
 
 ```bash
-"$POC/.venv/bin/python" -m band.trials record band/recordings/session-01 \
+uv run --python 3.11 --with-requirements "$POC/requirements.txt" -m band.trials record band/recordings/session-01 \
     --poc "$POC" --band "$BAND"
 ```
 
@@ -63,9 +61,9 @@ The five mixed rounds each contain one `H`, one `I` and one rest. The first thre
 ## Replay
 
 ```bash
-python3 -m band.trials verify band/recordings/session-01
-python3 -m decoder.handwriting band/recordings/session-01
-python3 -m decoder.handwriting band/recordings/session-01 --trial t10
+uv run --python 3.11 -m band.trials verify band/recordings/session-01
+uv run --python 3.11 -m decoder.handwriting band/recordings/session-01
+uv run --python 3.11 -m decoder.handwriting band/recordings/session-01 --trial t10
 ```
 
 The first command reopens the local files, checks sample shape, sequence gaps and trial assignments, and reports frames and missing batches per interval. The second prints each held-out prompt, exact prediction and total correct. The last prints only the transcript for one trial. An empty string is the expected transcript for rest.
@@ -77,4 +75,4 @@ Each marked attempt produces one `H`, one `I`, or a blank. The classifier pools 
 
 For a multi-letter sequence, `decoder.handwriting.predict` scores successive, nonoverlapping half-seconds. Rokid Lumen's greedy CTC rule collapses identical adjacent decisions and allows a repeated letter after a blank. A packet gap clears pending samples and resets the repeat. An attempt needs at least half a second of contiguous samples. [Rokid Lumen reference decoder](https://github.com/beyondlevi/rokid-lumen/blob/4fe237668683cbe7e613e3c0121723a9f176102a/rust/band-core/src/handwriting.rs)
 
-Run the recorder and decoder regression tests with `python3 -m unittest discover -s tests/integration -v`.
+Run the recorder and decoder regression tests with `uv run --python 3.11 -m unittest discover -s tests/integration -v`.

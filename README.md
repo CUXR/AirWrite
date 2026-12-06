@@ -203,15 +203,12 @@ Keep evaluation sessions distinct from training sessions for any custom model. R
 
 ### Neural Band sensor-only smoke test on macOS
 
-Requires macOS and Python 3.11; allow Bluetooth access when prompted. Review the source project's pairing directions first.
+Install uv on macOS and allow Bluetooth access when prompted. [uv installation guide](https://docs.astral.sh/uv/getting-started/installation/) Review the source project's pairing directions first.
 
 ```bash
 git clone https://github.com/callbacked/neural-band-poc.git
 cd neural-band-poc
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-python -m dashboard.server
+uv run --python 3.11 --with-requirements requirements.txt -m dashboard.server
 ```
 
 Open `http://localhost:8765`, find the band, and select its sEMG mode. This establishes a **raw-signal connectivity baseline** only.
