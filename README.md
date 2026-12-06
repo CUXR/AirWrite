@@ -199,6 +199,8 @@ Keep evaluation sessions distinct from training sessions for any custom model. R
 
 ## Getting started
 
+[Start the live H/I handwriting test on macOS](band/README.md) using a Neural Band and a local calibration session.
+
 ### Neural Band sensor-only smoke test on macOS
 
 Requires macOS and Python 3.11; allow Bluetooth access when prompted. Review the source project's pairing directions first.

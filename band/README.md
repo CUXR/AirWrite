@@ -1,19 +1,59 @@
-# Record handwriting trials on the Mac
+# Start the AirWrite handwriting test on macOS
+
+## Set up the Mac
+
+For a fresh checkout of the issue #4 branch, run the following from your projects folder.
+
+```bash
+git clone --branch codex/issue-4-handwriting https://github.com/CUXR/AirWrite.git
+```
+
+Use a Bluetooth-enabled Mac with Python 3.11 and a Meta Neural Band. Wear it on the wrist used for calibration. From the folder containing AirWrite, install the capture tool alongside it once.
+
+```bash
+git clone https://github.com/callbacked/neural-band-poc.git
+cd neural-band-poc
+git checkout a3d217b736181783e6eacff6a1bacb7004092158
+python3.11 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+cd ../AirWrite
+```
+
+## Find the band
 
 Run these commands from the AirWrite checkout using the probe's Python 3.11 environment. Stop any active dashboard recording so AirWrite can open the band connection. [macOS Neural Band probe](https://github.com/callbacked/neural-band-poc/tree/a3d217b736181783e6eacff6a1bacb7004092158)
 
 ```bash
-POC=../neural-band-poc
+POC=../neural-band-poc  # Use an absolute path if the checkout is elsewhere.
 mkdir -p band/recordings
 "$POC/.venv/bin/python" "$POC/instrumentation/scan_band.py" --output band/recordings/scan.json
 cat band/recordings/scan.json
 ```
 
-Copy the band's `address` from the scan into the command below. Choose a new session directory for each run.
+Copy the band's `address` from the scan. If the list is empty, wake the band, allow Bluetooth access for Terminal in macOS settings, and scan again.
+
+```bash
+BAND="UUID_FROM_SCAN"
+```
+
+## Start a live test
+
+Set `SESSION` to the directory containing your local `manifest.json` and `samples.jsonl`. On this project's original Mac, the existing session is `band/recordings/2026-12-06-handwriting-01` in the original AirWrite checkout. Use an absolute path if you run the code from another worktree. On a fresh Mac, first follow **Record a calibration session** below.
+
+```bash
+SESSION=band/recordings/2026-12-06-handwriting-01
+"$POC/.venv/bin/python" -m decoder.live "$SESSION" --poc "$POC" --band "$BAND"
+```
+
+Wait for **AirWrite is ready**. With your other hand, press Return to start, trace one H or I on the table in 0.5–1 second, then press Return to see the prediction. Repeat for another letter. Type `q` and press Return to finish. Each connection lasts up to five minutes.
+
+## Record a calibration session
+
+Choose a new session directory for each run.
 
 ```bash
 "$POC/.venv/bin/python" -m band.trials record band/recordings/session-01 \
-    --poc "$POC" --band "UUID_FROM_SCAN"
+    --poc "$POC" --band "$BAND"
 ```
 
 Enter the wrist and band placement. Once the Mac receives both `emg_config_received` and `emg_batch`, it prints the channel count, sample rate and first prompt. Use the other hand to press Return to start and finish each attempt. Trace each letter once on a tabletop. For rest, keep the writing hand still for about two seconds. The probe allows five minutes from the first samples.
